@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Caso 2026-1003 — O Cachorro que Não Latiu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Inter:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=4">
+</head>
+<body>
+
+<!-- TELA DE ENTRADA -->
+<section id="entrada">
+  <div class="capa">
+    <div class="carimbo">CONFIDENCIAL</div>
+    <p class="sub">Polícia Civil do Estado de São Paulo · Delegacia de Itu</p>
+    <h1>Caso nº 2026-1003</h1>
+    <h2>O Cachorro que Não Latiu</h2>
+    <p class="intro">Na véspera do Grande Prêmio, o cavalo favorito some da cocheira e o treinador aparece morto no pasto. A cidade já prendeu um culpado. A delegada não está tão certa.</p>
+    <label>Sala da equipe<input id="inSala" value="familia" autocomplete="off" autocapitalize="off"></label>
+    <label>Seu nome de investigador<input id="inNome" placeholder="ex.: Ciro" autocomplete="off"></label>
+    <button id="btEntrar" class="bt grande">Entrar na sala de investigação</button>
+    <p class="mini">Todos os iPads que entrarem na mesma sala veem o mesmo mural, ao vivo.</p>
+    <p class="mini">Outro caso: <a href="../">Sexta-feira 13 no Edifício Aurora</a></p>
+  </div>
+</section>
+
+<!-- JOGO -->
+<section id="jogo" hidden>
+  <header id="barra">
+    <div class="titulo">Caso 2026-1003 <span id="status" class="status">conectando…</span></div>
+    <div class="botoes">
+      <button class="bt" data-acao="env1">✉️ Envelope 1</button>
+      <button class="bt" data-acao="env2" id="btEnv2">🔒 Envelope 2</button>
+      <button class="bt" data-acao="nota">📝 Nota</button>
+      <button class="bt" data-acao="fio" id="btFio">🧵 Ligar</button>
+      <button class="bt" data-acao="terminal">🖥️ Investigador-chefe</button>
+      <button class="bt fino" data-acao="centro">⌖</button>
+    </div>
+  </header>
+  <div id="viewport">
+    <div id="mural">
+      <svg id="fios" width="4000" height="2600"></svg>
+      <div id="itens"></div>
+    </div>
+  </div>
+  <div id="dicaFio" hidden>Modo LIGAR: toque em duas peças para esticar um fio vermelho entre elas. Toque num fio para removê-lo.</div>
+</section>
+
+<!-- GAVETA DO ENVELOPE -->
+<aside id="gaveta" hidden>
+  <div class="gav-topo"><b id="gavTitulo">Envelope</b><button class="bt fino" id="gavFechar">✕</button></div>
+  <p class="mini">Toque num documento para ler. Use “Pôr no mural” para pregar na parede para todo mundo.</p>
+  <div id="gavLista"></div>
+</aside>
+
+<!-- VISUALIZADOR -->
+<div id="leitor" hidden>
+  <div class="leitor-caixa">
+    <div class="leitor-topo"><span id="leitorTag" class="tag"></span><b id="leitorTitulo"></b><button class="bt fino" id="leitorFechar">✕</button></div>
+    <div id="leitorCorpo"></div>
+    <div class="leitor-rodape"><button class="bt" id="leitorPregar">📌 Pôr no mural</button><button class="bt" id="leitorTirar">Tirar do mural</button></div>
+  </div>
+</div>
+
+<!-- MODAIS GENÉRICOS -->
+<div id="modal" hidden><div class="modal-caixa" id="modalCaixa"></div></div>
+
+<script src="js/plantas.js?v=4"></script>
+<script src="js/docs_env1.js?v=4"></script>
+<script src="js/caso.js?v=4"></script>
+<script src="../js/app.js?v=4"></script>
+</body>
+</html>

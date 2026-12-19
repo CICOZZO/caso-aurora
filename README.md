@@ -1,4 +1,7 @@
-# Caso 2026-1113 — Sexta-feira 13 no Edifício Aurora
+# Casos de investigação em família
+
+- Sexta-feira 13 no Edifício Aurora (raiz do site)
+- O Cachorro que Não Latiu (/haras/)
 
 Jogo de investigação cooperativo para jogar em família, em vários iPads ao mesmo tempo.
 

@@ -18,7 +18,8 @@ let zTop = 10;
 window.ENV1.forEach(d => { d.env = 1; DOCS[d.id] = d; });
 
 // ---------- Firebase (REST + streaming) ----------
-const caminho = p => `${DB}/salas/${encodeURIComponent(SALA)}${p}.json`;
+const CASO = window.CASO;
+const caminho = p => `${DB}/salas/${encodeURIComponent((CASO.prefixo||'') + SALA)}${p}.json`;
 async function grava(p, valor, metodo='PUT') {
   aplica(p, valor, metodo === 'PATCH');
   render();
@@ -49,8 +50,8 @@ function conecta() {
   es.addEventListener('patch', ev => { const m = JSON.parse(ev.data); aplica(m.path, m.data, true); depoisDeSync(); });
   es.onerror = () => setStatus(false);
 }
-function modoLocal() { local = true; setStatus(false, 'offline (só neste iPad)'); try { S = Object.assign(S, JSON.parse(localStorage.getItem('aurora_'+SALA) || '{}')); } catch(e){} depoisDeSync(); }
-function salvaLocal() { try { localStorage.setItem('aurora_'+SALA, JSON.stringify(S)); } catch(e){} }
+function modoLocal() { local = true; setStatus(false, 'offline (só neste iPad)'); try { S = Object.assign(S, JSON.parse(localStorage.getItem(CASO.id+'_'+SALA) || '{}')); } catch(e){} depoisDeSync(); }
+function salvaLocal() { try { localStorage.setItem(CASO.id+'_'+SALA, JSON.stringify(S)); } catch(e){} }
 function setStatus(on, txt) { const el = $('#status'); el.textContent = txt || (on ? 'ao vivo · sala ' + SALA : 'reconectando…'); el.classList.toggle('on', !!on); }
 
 async function depoisDeSync() {
@@ -70,13 +71,14 @@ async function decifra(pkg, senha) {
 }
 async function carregaEnc() {
   if (window.ENV2_ENC) return window.ENV2_ENC;
-  await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/env2.enc.js?v=3'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+  await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = CASO.env2; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
   return window.ENV2_ENC;
 }
 async function abreEnv2(senha) {
   try {
     const pkg = await carregaEnc();
     ENV2_PAYLOAD = await decifra(pkg, senha.trim().toUpperCase());
+    ENV2_PAYLOAD.senha = senha.trim().toUpperCase();
     ENV2_PAYLOAD.docs.forEach(d => { d.env = 2; DOCS[d.id] = d; });
     return true;
   } catch (e) { return false; }
@@ -219,7 +221,7 @@ function toque(id) {
 // ---------- leitor ----------
 let docAberto = null;
 function corpoDoc(d) {
-  let h = d.html.replace('__PLANTA__', window.SVG_PLANTA).replace('__WIFI__', window.SVG_WIFI);
+  let h = d.html.replace('__PLANTA__', window.SVG_PLANTA || '').replace('__WIFI__', window.SVG_WIFI || '');
   if (d.kind === 'photo') return `<img class="foto" src="${d.img}" alt="">` + h;
   if (d.kind === 'ficha') return `<div class="ficha"><img src="${d.img}" alt=""><div class="dados">${h}</div></div>`;
   if (d.kind === 'depo' && d.img) return `<img class="depo-foto" src="${d.img}" alt="">` + h;
@@ -322,24 +324,20 @@ function confirma(txt, sim) {
 }
 
 // ---------- terminal do investigador-chefe ----------
-const DICAS1 = [
-  'Quem podia operar o elevador naquela noite? O Henrique podia subir sozinho?',
-  'Comparem os pesos do log do elevador com o laudo do IML.',
-  'Onde estava o Diego às 21h52? Olhem as fotos do sorteio.',
-  'Leiam as mensagens antigas do Henrique para a filha. Como ele escreve?',
-  'O celular estava a 45 metros do ponto da queda. Ele chegou lá sozinho?'
-];
+const DICAS1 = CASO.dicas1;
 function terminal() {
   if (!ENV2_PAYLOAD) return terminal1();
   return terminal2();
 }
+function campo(q, i) {
+  if (q.tipo === 'select') return `<select id="r${i}"><option value="">—</option>${q.opcoes.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`;
+  if (q.tipo === 'time') return `<input type="time" id="r${i}">`;
+  return `<input type="number" id="r${i}" inputmode="numeric" placeholder="${esc(q.ph||'')}">`;
+}
 function terminal1() {
   modal(`<h3 class="cursor">TERMINAL — INVESTIGADOR-CHEFE</h3>
-  <div>Dra. Helena Prado quer 4 respostas. Respondam juntos.</div>
-  <div class="q"><b>1. Foi acidente ou crime?</b><select id="r1"><option value="">—</option><option value="a">Acidente: ele subiu sozinho e caiu</option><option value="s">Ele se jogou</option><option value="c">Crime: alguém estava com ele</option></select></div>
-  <div class="q"><b>2. Por volta de que horas Henrique caiu?</b><input type="time" id="r2"></div>
-  <div class="q"><b>3. Quanto pesa, aproximadamente, a pessoa que estava com ele? (kg)</b><input type="number" id="r3" inputmode="numeric" placeholder="kg"></div>
-  <div class="q"><b>4. Quem escreveu a mensagem das 22h31?</b><select id="r4"><option value="">—</option><option value="h">O próprio Henrique</option><option value="b">A Beatriz, para se dar um álibi</option><option value="o">Outra pessoa, com o celular do Henrique</option><option value="d">O Diego</option></select></div>
+  <div>A delegada quer ${CASO.perguntas1.length} respostas. Respondam juntos.</div>
+  ${CASO.perguntas1.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.rotulo)}</b>${campo(q,i)}</div>`).join('')}
   <div id="resp"></div>
   <div class="acoes"><button class="bt" id="btDica">💡 Dica (${S.dicas1||0}/${DICAS1.length})</button><button class="bt" id="btSenha">Já tenho a senha</button><button class="bt" id="btFechaT">Fechar</button><button class="bt" id="btEnvia">Enviar à delegada</button></div>`);
   $('#btFechaT').onclick = fechaModal;
@@ -351,16 +349,16 @@ function terminal1() {
   };
   $('#btSenha').onclick = pedeSenha;
   $('#btEnvia').onclick = async () => {
-    const r1 = $('#r1').value, r2 = $('#r2').value, r3 = parseFloat($('#r3').value), r4 = $('#r4').value;
-    const min = r2 ? (+r2.slice(0,2)) * 60 + (+r2.slice(3,5)) : -1;
-    const ok = [r1 === 'c', min >= 1312 && min <= 1321, r3 >= 75 && r3 <= 83, r4 === 'o'];
+    const vals = CASO.perguntas1.map((q,i) => $('#r'+i).value);
+    const ok = CASO.checa1(vals);
     const marca = ok.map((v,i) => `${i+1}. ${v ? '✓ certo' : '✗ ainda não'}`).join('\n');
     if (ok.every(Boolean)) {
-      resposta(`${marca}\n\nDRA. HELENA: "Era isso. Homicídio. Ele subiu com alguém às 21h52, caiu antes das 22h01, e a pessoa desceu sozinha. A mensagem das 22h31 foi forjada."\n\nSENHA DO ENVELOPE 2: CREMALHEIRA\nAbrindo o envelope 2 em todos os iPads…`, 'certo');
-      if (await abreEnv2('CREMALHEIRA')) { grava('/env2', 'CREMALHEIRA'); depoisDeSync(); }
+      const senha = CASO.senha();
+      resposta(`${marca}\n\nDRA. HELENA: "${CASO.msgOk1}"\n\nSENHA DO ENVELOPE 2: ${senha}\nAbrindo o envelope 2 em todos os iPads…`, 'certo');
+      if (await abreEnv2(senha)) { grava('/env2', senha); depoisDeSync(); }
     } else {
-      const n = ok.filter(Boolean).length;
-      resposta(`${marca}\n\nDRA. HELENA: "${n >= 3 ? 'Quase. Falta uma peça.' : n === 2 ? 'Metade do caminho. Voltem aos documentos.' : 'Isso não para em pé. Releiam o material com calma.'}"`, 'erro');
+      const n = ok.filter(Boolean).length, t = ok.length;
+      resposta(`${marca}\n\nDRA. HELENA: "${n >= t - 1 ? 'Quase. Falta uma peça.' : n >= t / 2 ? 'Metade do caminho. Voltem aos documentos.' : 'Isso não para em pé. Releiam o material com calma.'}"`, 'erro');
     }
   };
 }
@@ -378,12 +376,11 @@ function terminal2() {
   const P = ENV2_PAYLOAD.check;
   if (S.final) return revela();
   modal(`<h3 class="cursor">TERMINAL — RELATÓRIO FINAL</h3>
-  <div>Quem, por quê e como. Cada afirmação precisa de um documento por trás.</div>
-  <div class="q"><b>1. Quem matou Henrique Valadares?</b><select id="f1"><option value="">—</option>${P.suspeitos.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')}</select></div>
-  <div class="q"><b>2. Por quê?</b><select id="f2"><option value="">—</option>${P.motivos.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')}</select></div>
-  <div class="q"><b>3. Como? Marquem tudo o que vocês conseguem provar.</b>${P.como.map((s,i)=>`<label class="chk"><input type="checkbox" value="${i}"> ${esc(s[1])}</label>`).join('')}</div>
+  <div>${esc(P.intro || 'Cada afirmação precisa de um documento por trás.')}</div>
+  ${P.perguntas.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.t)}</b><select id="f${i}"><option value="">—</option>${q.op.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('')}</select></div>`).join('')}
+  <div class="q"><b>${P.perguntas.length+1}. ${esc(P.comoTitulo || 'Como? Marquem tudo o que vocês conseguem provar.')}</b>${P.como.map((s,i)=>`<label class="chk"><input type="checkbox" value="${i}"> ${esc(s[1])}</label>`).join('')}</div>
   <div id="resp"></div>
-  <div class="acoes"><button class="bt" id="btDica2">💡 Dica (${S.dicas2||0}/${P.dicas.length})</button><button class="bt" id="btDesisto">Desistimos</button><button class="bt" id="btFechaT">Fechar</button><button class="bt" id="btAcusa">Acusar</button></div>`);
+  <div class="acoes"><button class="bt" id="btDica2">💡 Dica (${S.dicas2||0}/${P.dicas.length})</button><button class="bt" id="btDesisto">Desistimos</button><button class="bt" id="btFechaT">Fechar</button><button class="bt" id="btAcusa">${esc(P.botao || 'Acusar')}</button></div>`);
   $('#btFechaT').onclick = fechaModal;
   $('#btDica2').onclick = () => {
     const n = Math.min((S.dicas2||0) + 1, P.dicas.length);
@@ -396,18 +393,16 @@ function terminal2() {
     $('#btOkD').onclick = () => { if ($('#inD').value.trim().toUpperCase() === 'DESISTO') { grava('/final', { por: NOME, desistiu: true }); revela(); } };
   };
   $('#btAcusa').onclick = () => {
-    const quem = $('#f1').value, mot = $('#f2').value;
+    const oks = P.perguntas.map((q,i) => $('#f'+i).value === q.certo);
     const marc = [...document.querySelectorAll('.chk input:checked')].map(i => +i.value);
     const certos = marc.filter(i => P.como[i][0]).length, errados = marc.filter(i => !P.como[i][0]).length;
-    const okQuem = quem === P.quem, okMot = mot === P.motivo;
-    if (okQuem && okMot && certos >= 3 && errados === 0) {
-      grava('/final', { por: NOME, desistiu: false, certos }); revela(); return;
-    }
+    const min = P.minComo || 3;
+    if (oks.every(Boolean) && certos >= min && errados === 0) { grava('/final', { por: NOME, desistiu: false, certos }); revela(); return; }
     let msg;
-    if (!okQuem) msg = 'DRA. HELENA: "Não. Essa acusação não se sustenta. Se eu levar isso ao promotor, o verdadeiro culpado sai pela porta da frente."';
-    else if (!okMot) msg = 'DRA. HELENA: "O nome… pode ser. Mas sem o motivo certo, a defesa desmonta tudo. Por que ele faria isso?"';
-    else if (errados) msg = `DRA. HELENA: "O nome e o motivo estão certos. Mas vocês marcaram ${errados} coisa(s) que não aconteceu(ram). A defesa vai usar isso."`;
-    else msg = `DRA. HELENA: "O nome e o motivo estão certos. Mas só ${certos} ponto(s) do 'como' estão provados. Preciso de pelo menos 3."`;
+    if (!oks[0]) msg = P.erro0 || 'DRA. HELENA: "Não. Isso não se sustenta. Voltem aos documentos."';
+    else if (!oks.every(Boolean)) msg = `DRA. HELENA: "A primeira resposta está certa. Mas ${oks.filter(x=>!x).length} das outras não. A defesa desmonta isso."`;
+    else if (errados) msg = `DRA. HELENA: "As respostas estão certas. Mas vocês marcaram ${errados} coisa(s) que não aconteceu(ram)."`;
+    else msg = `DRA. HELENA: "As respostas estão certas. Mas só ${certos} prova(s) marcada(s). Preciso de pelo menos ${min}."`;
     resposta(msg, 'erro');
   };
 }
@@ -443,11 +438,11 @@ function centraliza() {
 }
 
 // ---------- entrada ----------
-try { $('#inNome').value = localStorage.getItem('aurora_nome') || ''; $('#inSala').value = localStorage.getItem('aurora_sala') || 'familia'; } catch(e){}
+try { $('#inNome').value = localStorage.getItem('inv_nome') || ''; $('#inSala').value = localStorage.getItem('inv_sala') || 'familia'; } catch(e){}
 $('#btEntrar').onclick = () => {
   SALA = ($('#inSala').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || 'familia');
   NOME = $('#inNome').value.trim() || 'Investigador';
-  try { localStorage.setItem('aurora_nome', NOME); localStorage.setItem('aurora_sala', SALA); } catch(e){}
+  try { localStorage.setItem('inv_nome', NOME); localStorage.setItem('inv_sala', SALA); } catch(e){}
   $('#entrada').hidden = true; $('#jogo').hidden = false;
   centraliza(); conecta();
   setTimeout(() => { if (!Object.keys(S.items).length && !Object.keys(S.notas).length) abreDoc('E1-01'); }, 900);
