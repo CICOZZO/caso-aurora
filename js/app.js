@@ -70,7 +70,7 @@ async function decifra(pkg, senha) {
 }
 async function carregaEnc() {
   if (window.ENV2_ENC) return window.ENV2_ENC;
-  await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/env2.enc.js'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+  await new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'js/env2.enc.js?v=3'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
   return window.ENV2_ENC;
 }
 async function abreEnv2(senha) {
