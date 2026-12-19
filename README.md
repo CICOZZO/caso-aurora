@@ -2,6 +2,7 @@
 
 - Sexta-feira 13 no Edifício Aurora (raiz do site)
 - O Cachorro que Não Latiu (/haras/)
+- A Madona da Romã (/firenze/)
 
 Jogo de investigação cooperativo para jogar em família, em vários iPads ao mesmo tempo.
 

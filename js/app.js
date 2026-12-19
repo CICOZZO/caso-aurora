@@ -19,6 +19,7 @@ window.ENV1.forEach(d => { d.env = 1; DOCS[d.id] = d; });
 
 // ---------- Firebase (REST + streaming) ----------
 const CASO = window.CASO;
+const CHEFE = CASO.chefe || 'DRA. HELENA';
 const caminho = p => `${DB}/salas/${encodeURIComponent((CASO.prefixo||'') + SALA)}${p}.json`;
 async function grava(p, valor, metodo='PUT') {
   aplica(p, valor, metodo === 'PATCH');
@@ -335,8 +336,8 @@ function campo(q, i) {
   return `<input type="number" id="r${i}" inputmode="numeric" placeholder="${esc(q.ph||'')}">`;
 }
 function terminal1() {
-  modal(`<h3 class="cursor">TERMINAL — INVESTIGADOR-CHEFE</h3>
-  <div>A delegada quer ${CASO.perguntas1.length} respostas. Respondam juntos.</div>
+  modal(`<h3 class="cursor">TERMINAL — ${CASO.terminal || "INVESTIGADOR-CHEFE"}</h3>
+  <div>${CASO.pede || "A delegada quer"} ${CASO.perguntas1.length} respostas. Respondam juntos.</div>
   ${CASO.perguntas1.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.rotulo)}</b>${campo(q,i)}</div>`).join('')}
   <div id="resp"></div>
   <div class="acoes"><button class="bt" id="btDica">💡 Dica (${S.dicas1||0}/${DICAS1.length})</button><button class="bt" id="btSenha">Já tenho a senha</button><button class="bt" id="btFechaT">Fechar</button><button class="bt" id="btEnvia">Enviar à delegada</button></div>`);
@@ -354,11 +355,11 @@ function terminal1() {
     const marca = ok.map((v,i) => `${i+1}. ${v ? '✓ certo' : '✗ ainda não'}`).join('\n');
     if (ok.every(Boolean)) {
       const senha = CASO.senha();
-      resposta(`${marca}\n\nDRA. HELENA: "${CASO.msgOk1}"\n\nSENHA DO ENVELOPE 2: ${senha}\nAbrindo o envelope 2 em todos os iPads…`, 'certo');
+      resposta(`${marca}\n\n${CHEFE}: "${CASO.msgOk1}"\n\nSENHA DO ENVELOPE 2: ${senha}\nAbrindo o envelope 2 em todos os iPads…`, 'certo');
       if (await abreEnv2(senha)) { grava('/env2', senha); depoisDeSync(); }
     } else {
       const n = ok.filter(Boolean).length, t = ok.length;
-      resposta(`${marca}\n\nDRA. HELENA: "${n >= t - 1 ? 'Quase. Falta uma peça.' : n >= t / 2 ? 'Metade do caminho. Voltem aos documentos.' : 'Isso não para em pé. Releiam o material com calma.'}"`, 'erro');
+      resposta(`${marca}\n\n${CHEFE}: "${n >= t - 1 ? 'Quase. Falta uma peça.' : n >= t / 2 ? 'Metade do caminho. Voltem aos documentos.' : 'Isso não para em pé. Releiam o material com calma.'}"`, 'erro');
     }
   };
 }
@@ -399,10 +400,10 @@ function terminal2() {
     const min = P.minComo || 3;
     if (oks.every(Boolean) && certos >= min && errados === 0) { grava('/final', { por: NOME, desistiu: false, certos }); revela(); return; }
     let msg;
-    if (!oks[0]) msg = P.erro0 || 'DRA. HELENA: "Não. Isso não se sustenta. Voltem aos documentos."';
-    else if (!oks.every(Boolean)) msg = `DRA. HELENA: "A primeira resposta está certa. Mas ${oks.filter(x=>!x).length} das outras não. A defesa desmonta isso."`;
-    else if (errados) msg = `DRA. HELENA: "As respostas estão certas. Mas vocês marcaram ${errados} coisa(s) que não aconteceu(ram)."`;
-    else msg = `DRA. HELENA: "As respostas estão certas. Mas só ${certos} prova(s) marcada(s). Preciso de pelo menos ${min}."`;
+    if (!oks[0]) msg = P.erro0 || `${CHEFE}: "Não. Isso não se sustenta. Voltem aos documentos."`;
+    else if (!oks.every(Boolean)) msg = `${CHEFE}: "A primeira resposta está certa. Mas ${oks.filter(x=>!x).length} das outras não. A defesa desmonta isso."`;
+    else if (errados) msg = `${CHEFE}: "As respostas estão certas. Mas vocês marcaram ${errados} coisa(s) que não aconteceu(ram)."`;
+    else msg = `${CHEFE}: "As respostas estão certas. Mas só ${certos} prova(s) marcada(s). Preciso de pelo menos ${min}."`;
     resposta(msg, 'erro');
   };
 }
