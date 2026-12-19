@@ -245,9 +245,21 @@ $('#leitorTirar').onclick = () => {
   grava(`/items/${id}`, null); $('#leitor').hidden = true;
 };
 function posLivre() {
+  // procura, em espiral a partir do centro da tela, uma vaga sem peça
   const r = vp.getBoundingClientRect();
   const c = paraMural(r.width / 2, r.height / 2 + 30);
-  return { x: Math.round(c.x - 105 + (Math.random() * 260 - 130)), y: Math.round(c.y - 90 + (Math.random() * 200 - 100)), r: +(Math.random() * 6 - 3).toFixed(1) };
+  const W = 250, H = 300;
+  const ocupados = Object.values(els).map(el => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
+  const livre = (x, y) => x > 20 && y > 20 && x < 3760 && y < 2300 && ocupados.every(p => Math.abs(p.x - x) > W - 30 || Math.abs(p.y - y) > H - 40);
+  const x0 = c.x - 105, y0 = c.y - 140;
+  for (let anel = 0; anel < 12; anel++) {
+    for (let i = -anel; i <= anel; i++) for (let j = -anel; j <= anel; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== anel) continue;
+      const x = x0 + i * W, y = y0 + j * H;
+      if (livre(x, y)) { ocupados.push({ x, y }); return { x: Math.round(x + Math.random() * 16 - 8), y: Math.round(y + Math.random() * 16 - 8), r: +(Math.random() * 6 - 3).toFixed(1) }; }
+    }
+  }
+  return { x: Math.round(x0), y: Math.round(y0), r: 0 };
 }
 function prega(id) { if (!S.items[id]) grava(`/items/${id}`, posLivre()); }
 
