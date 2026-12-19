@@ -1,3 +1,7 @@
-# Caso Aurora
+# Caso 2026-1113 — Sexta-feira 13 no Edifício Aurora
 
-Jogo de investigação em família. Abra o site pelo GitHub Pages.
+Jogo de investigação cooperativo para jogar em família, em vários iPads ao mesmo tempo.
+
+**Como jogar:** abra o site, entre todos na mesma sala e abram o Envelope 1.
+
+> Não abra os arquivos deste repositório se for jogar: o Envelope 2 está criptografado, mas o resto não.
