@@ -3,6 +3,7 @@
 - Sexta-feira 13 no Edifício Aurora (raiz do site)
 - O Cachorro que Não Latiu (/haras/)
 - A Madona da Romã (/firenze/)
+- Caso Teste — Quem comeu o bolo? (/teste/)
 
 Jogo de investigação cooperativo para jogar em família, em vários iPads ao mesmo tempo.
 
