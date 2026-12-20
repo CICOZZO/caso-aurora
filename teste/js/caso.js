@@ -3,7 +3,7 @@ window.CASO = {
   perguntas1: [
     { tipo:'select', rotulo:'O bolo foi levado da copa ou comido ali mesmo?', opcoes:[['l','Levado para fora'],['c','Comido ali mesmo']] },
     { tipo:'time', rotulo:'A que horas a porta da copa foi aberta?' },
-    { tipo:'select', rotulo:'A porta foi aberta com crachá?', opcoes:[['r','Sim, com o da Rosa'],['j','Sim, com o do Juninho'],['n','Não, sem crachá (empurrada)']] }
+    { tipo:'select', rotulo:'A porta foi aberta com crachá?', opcoes:[['r','Sim, com o da Dona Cida'],['j','Sim, com o do Léo'],['n','Não, sem crachá (empurrada)']] }
   ],
   checa1: v => { const m = v[1] ? (+v[1].slice(0,2))*60 + (+v[1].slice(3,5)) : -1; return [v[0]==='c', m>=895 && m<=910, v[2]==='n']; },
   senha: () => 'MIGALHA',
