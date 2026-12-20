@@ -1,5 +1,5 @@
 window.CASO = {
-  id: 'teste', prefixo: 'teste-', env2: 'js/env2.enc.js?v=1', chefe: 'DELEGADA DE TREINO', pede: 'A delegada de treino quer',
+  id: 'teste', prefixo: 'teste-', env2: 'js/env2.enc.js?v=2', chefe: 'DELEGADA DE TREINO', pede: 'A delegada de treino quer',
   perguntas1: [
     { tipo:'select', rotulo:'O bolo foi levado da copa ou comido ali mesmo?', opcoes:[['l','Levado para fora'],['c','Comido ali mesmo']] },
     { tipo:'time', rotulo:'A que horas a porta da copa foi aberta?' },
